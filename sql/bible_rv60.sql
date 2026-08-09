@@ -1,4 +1,4 @@
-insert into bible_db.bible_rv60 (book, chapter, verse, text)
+insert into bible.bible_rv60 (book, chapter, verse, text)
 values  (1, 1, 1, 'En el principio creó Dios los cielos y la tierra.'),
         (1, 1, 2, 'Y la tierra estaba desordenada y vacía, y las tinieblas estaban sobre la faz del abismo, y el Espíritu de Dios se movía sobre la faz de las aguas.'),
         (1, 1, 3, 'Y dijo Dios: Sea la luz; y fue la luz.'),

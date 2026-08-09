@@ -1,4 +1,4 @@
-insert into bible_db.bible_rv60_books (id, name, abreviation, testament, genre)
+insert into bible.bible_rv60_books (id, name, abreviation, testament, genre)
 values  (1, 'Génesis', 'Gn', 'O', ''),
         (2, 'Éxodo', 'Ex', 'O', ''),
         (3, 'Levítico', 'Lv', 'O', ''),
