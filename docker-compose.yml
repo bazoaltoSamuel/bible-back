@@ -1,0 +1,67 @@
+# =====================================================================
+# Biblia — Iglesia Jesucristo La Vid Verdadera
+#
+#   docker compose up -d      levanta base de datos, backend y frontend
+#   docker compose down       apaga todo (los datos quedan en el volumen)
+#
+# Requiere que bible-back y bible_front estén clonados uno al lado del otro.
+# La primera vez tarda varios minutos: construye las imágenes y carga los
+# ~31.000 versículos. Las siguientes veces arranca en segundos.
+# =====================================================================
+
+services:
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-bible}
+      MYSQL_DATABASE: bible
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - datos-mysql:/var/lib/mysql
+      # Se montan uno por uno y renumerados: MySQL ejecuta este directorio en
+      # orden alfabético, y montar ./sql completo arrastraría database.sql y
+      # cancionero.sql, que recrean tablas que 00_setup.sql ya dejó listas.
+      - ./sql/00_setup.sql:/docker-entrypoint-initdb.d/00_setup.sql:ro
+      - ./sql/bible_rv60_books.sql:/docker-entrypoint-initdb.d/01_libros.sql:ro
+      - ./sql/bible_rv60.sql:/docker-entrypoint-initdb.d/02_versiculos.sql:ro
+      - ./sql/01_mensajes.sql:/docker-entrypoint-initdb.d/03_mensajes.sql:ro
+      - ./sql/02_mensajes_seed.sql:/docker-entrypoint-initdb.d/04_mensajes_seed.sql:ro
+      - ./sql/03_anuncios.sql:/docker-entrypoint-initdb.d/05_anuncios.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-bible}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-bible}
+      DB_DATABASE: bible
+    ports:
+      - "4000:4000"
+
+  web:
+    build: ../bible_front
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      # Lo resuelve el navegador del equipo que proyecta, no el contenedor.
+      # Si proyectas desde otra máquina de la red, cámbialo por la IP del
+      # servidor, p. ej. VITE_API_URL=http://192.168.1.50:4000
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    ports:
+      - "8080:8080"
+
+volumes:
+  datos-mysql:

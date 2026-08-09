@@ -10,6 +10,12 @@ import { BibleService } from './services/biblia.service';
 import { CancionController } from './controller/cancion.controller';
 import { CancionRepository } from './repositories/cancion.repository';
 import { CancionService } from './services/cancion.service';
+import { MensajeController } from './controller/mensaje.controller';
+import { MensajeRepository } from './repositories/mensaje.repository';
+import { MensajeService } from './services/mensaje.service';
+import { AnuncioController } from './controller/anuncio.controller';
+import { AnuncioRepository } from './repositories/anuncio.repository';
+import { AnuncioService } from './services/anuncio.service';
 
 @Module({
   imports: [
@@ -27,7 +33,13 @@ import { CancionService } from './services/cancion.service';
       synchronize: false,
     }),
   ],
-  controllers: [BooksController, BibleController, CancionController],
+  controllers: [
+    BooksController,
+    BibleController,
+    CancionController,
+    MensajeController,
+    AnuncioController,
+  ],
   providers: [
     BookService,
     BookRepository,
@@ -35,6 +47,10 @@ import { CancionService } from './services/cancion.service';
     BibleService,
     CancionRepository,
     CancionService,
+    MensajeRepository,
+    MensajeService,
+    AnuncioRepository,
+    AnuncioService,
   ],
 })
 export class AppModule {}
